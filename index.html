@@ -1974,6 +1974,8 @@ function relayParse(text){const lines=String(text||'').replace(/\r/g,'').split('
     if((mm=l.match(/^(\s*)(\d+)\s*\.+\s*(.*)$/)))cur.items.push({i,lv:1,n:+mm[2],text:mm[3],indent:mm[1]});
     else if((mm=l.match(/^(\s*)[(（]\s*(\d+)\s*[)）]\s*(.*)$/)))cur.items.push({i,lv:2,n:+mm[2],text:mm[3],indent:mm[1]});
     else if((mm=l.match(/^(\s*)[-－]\s*(.*)$/)))cur.items.push({i,lv:3,text:mm[2],indent:mm[1]})});
+  // 段落結尾＝最後一個編號項目（含細項）；後面沒有編號的文字（例如「其他補充」）不算進這一段
+  for(const s of secs)s.end=s.items.length?s.items[s.items.length-1].i:s.head;
   for(const s of secs){let p1=null,p2=null;for(const it of s.items){if(it.lv===1){p1=it;p2=null;it.parent=null}else if(it.lv===2){it.parent=p1;p2=it}else it.parent=p2||p1;
     it.core=relayCore(it.text);it.path=[it.parent?.parent?.core,it.parent?.core,it.core].filter(Boolean).join(' › ');it.key=nk(it.parent?.core||'')+'|'+nk(it.core);it.mine=relayMineLine(it.text);it.none=/^無\s*([:：]|$)/.test(it.text.trim())}}
   const groups=[];for(const s of secs)if(!groups.some(g=>g.gk===s.gk))groups.push({gk:s.gk,name:s.group});
