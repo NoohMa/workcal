@@ -2538,7 +2538,7 @@ function guideCommit(section,lines){
 }
 function guidePrev(){
  const D=prevWorkday(S.day);
- const contOf=t=>t.archived&&t.status==='延遲'&&!t.closedByDay?(t.broughtTo||T().find(x=>x!==t&&(x.chainId||x.id)===(t.chainId||t.id)&&x.date&&x.date>t.date&&!x.archived)?.date||null):null;
+ const contOf=t=>t.archived&&(!t.closedByDay&&t.status==='延遲'||t.closedByDay===S.day)?(t.broughtTo||T().find(x=>x!==t&&(x.chainId||x.id)===(t.chainId||t.id)&&x.date&&x.date>t.date&&!x.archived)?.date||null):null;
  const plans=T().filter(t=>t.date===D&&t.origin==='plan'&&(!t.archived||contOf(t)));
  let out;
  const own=t=>{const it=t.rawLine?parseItem(t.rawLine,'today'):null;return it&&it.ok&&it.project?it.project:pname(t.projectId)};
@@ -3104,6 +3104,7 @@ function scheduleTask(id,date,silent){
   const dd=db.days[date];
   if(S.page==='day'&&S.day===date&&$('#ta')){const ta=$('#ta');ta.value=insertTodayLine(ta.value,lineFromTask(t));ta.dispatchEvent(new Event('input'));t.rawLine=lineFromTask(t)}
   else if(dd?.rawText){const ln=lineFromTask(t);if(!parseDay(dd.rawText).today.some(it=>it.raw.trim()===ln.trim()))applyDay(date,insertTodayLine(dd.rawText,ln));else{t.rawLine=ln;applyDay(date,dd.rawText)}}
+  else if(!dd&&date<=today()){applyDay(date,dayText(date));delete drafts[date]} // 當天還沒存過：連同範本（含每日例行）一起存，隔天盤點才不會漏掉例行工作
   persist();if(!silent)toast(`已排入 ${md(date)}`)}
 function schedPrompt(id){const t=db.tasks[id];if(!t)return;
   openModal({title:'排入某天',body:`<div class="sub">${esc(t.title)}</div><label class="fl">日期<input type="date" id="sp-d" value="${t.date||today()}" autofocus></label><div class="row">${[0,1,2].map(n=>{const d=n===0?today():n===1?nextWorkday(today()):nextWorkday(nextWorkday(today()));return`<button class="btn sm" data-q="${d}">${n===0?'今天':n===1?'下個工作日':'再下個工作日'} ${md(d)}</button>`}).join('')}</div>`,
